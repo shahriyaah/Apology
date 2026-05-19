@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>For You, Afrida</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-deep:       #150009;
+      --bg-mid:        #1e000f;
+      --rose-soft:     #ffccd5;
+      --rose-mid:      #f4a0b0;
+      --rose-dim:      #c4687a;
+      --rose-glow:     rgba(255, 160, 176, 0.18);
+      --white:         #fff8fa;
+      --glass-bg:      rgba(40, 5, 20, 0.55);
+      --glass-border:  rgba(255, 160, 176, 0.18);
+      --promise-btn:   #c4687a;
+      --promise-hover: #e07d90;
+      --letter-line:   rgba(255, 204, 213, 0.12);
+    }
+
+    html {
+      height: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100%;
+      min-height: 100dvh;
+      background: var(--bg-deep);
+      font-family: 'Lora', Georgia, serif;
+      color: var(--rose-soft);
+      overflow-x: hidden;
+      padding:
+        env(safe-area-inset-top, 0px)
+        env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px)
+        env(safe-area-inset-left, 0px);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── Canvas rain ── */
+    #rain-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+
+    /* ── Ambient glow orbs ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+      will-change: transform;
+    }
+    .orb-1 {
+      width: clamp(240px, 45vw, 520px);
+      height: clamp(240px, 45vw, 520px);
+      background: radial-gradient(circle, #7a1030 0%, transparent 70%);
+      top: -10%;
+      left: -10%;
+      animation: driftOrb1 22s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: clamp(200px, 38vw, 440px);
+      height: clamp(200px, 38vw, 440px);
+      background: radial-gradient(circle, #5c0820 0%, transparent 70%);
+      bottom: -8%;
+      right: -8%;
+      animation: driftOrb2 28s ease-in-out infinite alternate;
+    }
+    @keyframes driftOrb1 {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(5vw, 6vh) scale(1.08); }
+    }
+    @keyframes driftOrb2 {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(-4vw, -5vh) scale(1.06); }
+    }
+
+    /* ── Main layout ── */
+    .page-wrapper {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100dvh;
+      padding: clamp(24px, 5vh, 64px) clamp(16px, 4vw, 40px);
+    }
+
+    /* ── Header ── */
+    .site-header {
+      text-align: center;
+      margin-bottom: clamp(28px, 5vh, 52px);
+      opacity: 0;
+      transform: translateY(-18px);
+      animation: fadeSlideDown 1.4s cubic-bezier(.22,1,.36,1) 0.3s forwards;
+    }
+    .site-header .eyebrow {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: clamp(0.72rem, 2.2vw, 0.9rem);
+      letter-spacing: 0.22em;
+      color: var(--rose-dim);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .site-header h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 500;
+      font-style: italic;
+      font-size: clamp(1.8rem, 6vw, 3.4rem);
+      color: var(--white);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      text-shadow: 0 0 40px rgba(196, 104, 122, 0.4);
+    }
+    .site-header h1 span {
+      color: var(--rose-mid);
+    }
+    .header-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .header-ornament .line {
+      width: clamp(40px, 8vw, 80px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--rose-dim), transparent);
+    }
+    .header-ornament .heart {
+      font-size: 0.85rem;
+      color: var(--rose-dim);
+      animation: heartPulse 2.8s ease-in-out infinite;
+    }
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1);   opacity: 0.7; }
+      50%       { transform: scale(1.3); opacity: 1;   }
+    }
+
+    /* ── Glass card ── */
+    .letter-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: clamp(16px, 3vw, 28px);
+      backdrop-filter: blur(14px) saturate(1.4);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      padding: clamp(28px, 6vw, 64px) clamp(22px, 5vw, 56px);
+      box-shadow:
+        0 8px 48px rgba(0,0,0,0.55),
+        0 0 0 1px rgba(255,204,213,0.06) inset,
+        0 1px 0 rgba(255,204,213,0.1) inset;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeSlideUp 1.4s cubic-bezier(.22,1,.36,1) 0.7s forwards;
+    }
+
+    /* ── Letter date / salutation ── */
+    .letter-date {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: clamp(0.7rem, 2vw, 0.82rem);
+      color: var(--rose-dim);
+      letter-spacing: 0.1em;
+      margin-bottom: 22px;
+      text-align: right;
+    }
+    .letter-salutation {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      font-style: italic;
+      font-size: clamp(1.25rem, 3.5vw, 1.6rem);
+      color: var(--white);
+      margin-bottom: 28px;
+      line-height: 1.3;
+    }
+
+    /* ── Letter sections ── */
+    .letter-section {
+      margin-bottom: clamp(24px, 4vh, 38px);
+      padding-bottom: clamp(20px, 3.5vh, 32px);
+      border-bottom: 1px solid var(--letter-line);
+    }
+    .letter-section:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+    .section-label {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(0.65rem, 1.8vw, 0.72rem);
+      font-style: italic;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--rose-dim);
+      margin-bottom: 12px;
+    }
+    .letter-section p {
+      font-family: 'Lora', serif;
+      font-size: clamp(0.95rem, 2.4vw, 1.08rem);
+      line-height: 1.92;
+      color: var(--rose-soft);
+      font-weight: 400;
+    }
+    .letter-section p em {
+      font-style: italic;
+      color: var(--white);
+    }
+    .letter-section p + p {
+      margin-top: 16px;
+    }
+
+    /* ── Signature ── */
+    .letter-signature {
+      margin-top: clamp(28px, 4.5vh, 44px);
+      text-align: right;
+    }
+    .letter-signature .sign-label {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: clamp(0.8rem, 2vw, 0.9rem);
+      color: var(--rose-dim);
+      display: block;
+      margin-bottom: 6px;
+    }
+    .letter-signature .sign-name {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.3rem, 3.8vw, 1.7rem);
+      color: var(--white);
+      text-shadow: 0 0 24px rgba(196,104,122,0.35);
+    }
+
+    /* ── Promise button ── */
+    .promise-wrap {
+      margin-top: clamp(36px, 6vh, 56px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      opacity: 0;
+      animation: fadeSlideUp 1.2s cubic-bezier(.22,1,.36,1) 1.4s forwards;
+    }
+    .promise-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: clamp(200px, 55vw, 280px);
+      min-height: 54px;
+      padding: 14px 32px;
+      background: linear-gradient(135deg, #9c2840 0%, #c4687a 50%, #9c2840 100%);
+      background-size: 200% 100%;
+      border: 1px solid rgba(255, 160, 176, 0.3);
+      border-radius: 50px;
+      color: var(--white);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(0.92rem, 2.5vw, 1.05rem);
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      outline: none;
+      transition: background-position 0.5s ease, transform 0.2s ease, box-shadow 0.3s ease;
+      box-shadow:
+        0 0 28px rgba(196,104,122,0.35),
+        0 4px 18px rgba(0,0,0,0.45);
+      animation: promisePulse 3s ease-in-out infinite;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .promise-btn:hover {
+      background-position: 100% 0;
+      transform: translateY(-2px);
+      box-shadow: 0 0 44px rgba(196,104,122,0.55), 0 8px 28px rgba(0,0,0,0.5);
+      animation: none;
+    }
+    .promise-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+    .promise-btn .btn-icon {
+      font-size: 1rem;
+      transition: transform 0.3s ease;
+    }
+    .promise-btn:hover .btn-icon {
+      transform: scale(1.25);
+    }
+    @keyframes promisePulse {
+      0%, 100% { box-shadow: 0 0 22px rgba(196,104,122,0.3), 0 4px 16px rgba(0,0,0,0.4); }
+      50%       { box-shadow: 0 0 42px rgba(196,104,122,0.6), 0 4px 22px rgba(0,0,0,0.45); }
+    }
+
+    /* ── Promise reveal panel ── */
+    .promise-panel {
+      width: 100%;
+      max-width: 680px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.85s cubic-bezier(.22,1,.36,1), opacity 0.6s ease;
+      opacity: 0;
+    }
+    .promise-panel.open {
+      max-height: 600px;
+      opacity: 1;
+    }
+    .promise-inner {
+      margin-top: 22px;
+      background: rgba(60, 5, 28, 0.6);
+      border: 1px solid rgba(255, 160, 176, 0.2);
+      border-radius: clamp(14px, 2.5vw, 22px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: clamp(24px, 5vw, 44px) clamp(20px, 4.5vw, 44px);
+      text-align: center;
+    }
+    .promise-inner .promise-heart {
+      font-size: clamp(2rem, 6vw, 2.8rem);
+      display: block;
+      margin-bottom: 14px;
+      animation: heartPulse 2s ease-in-out infinite;
+    }
+    .promise-inner h2 {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.15rem, 3.5vw, 1.5rem);
+      color: var(--white);
+      margin-bottom: 16px;
+      line-height: 1.35;
+    }
+    .promise-inner p {
+      font-family: 'Lora', serif;
+      font-size: clamp(0.88rem, 2.2vw, 1rem);
+      line-height: 1.85;
+      color: var(--rose-soft);
+    }
+    .promise-inner .vow-line {
+      display: block;
+      margin-top: 22px;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(0.92rem, 2.5vw, 1.05rem);
+      color: var(--rose-mid);
+      letter-spacing: 0.03em;
+    }
+
+    /* ── Photo placeholder ── */
+    .photo-placeholder {
+      margin-top: 24px;
+      width: 100%;
+      aspect-ratio: 4/3;
+      max-height: 200px;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(255,160,176,0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--rose-dim);
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: clamp(0.78rem, 2vw, 0.88rem);
+      letter-spacing: 0.06em;
+      background: rgba(196, 104, 122, 0.05);
+    }
+    .photo-placeholder .ph-icon {
+      font-size: 1.6rem;
+      opacity: 0.5;
+    }
+
+    /* ── Footer ── */
+    .site-footer {
+      margin-top: clamp(32px, 5vh, 52px);
+      text-align: center;
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: clamp(0.68rem, 1.8vw, 0.78rem);
+      color: rgba(196, 104, 122, 0.4);
+      letter-spacing: 0.1em;
+      padding-bottom: clamp(16px, 3vh, 28px);
+      opacity: 0;
+      animation: fadeSlideUp 1s ease 2s forwards;
+    }
+
+    /* ── Shared keyframes ── */
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Desktop refinements ── */
+    @media (min-width: 900px) {
+      .letter-card {
+        max-width: 660px;
+      }
+      .promise-panel {
+        max-width: 660px;
+      }
+    }
+
+    /* ── Reduced motion ── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="rain-canvas" aria-hidden="true"></canvas>
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+
+  <div class="page-wrapper">
+
+    <!-- Header -->
+    <header class="site-header" role="banner">
+      <p class="eyebrow">A letter from my heart</p>
+      <h1>For You, <span>Afrida Jahan</span></h1>
+      <div class="header-ornament" aria-hidden="true">
+        <div class="line"></div>
+        <span class="heart">♥</span>
+        <div class="line"></div>
+      </div>
+    </header>
+
+    <!-- Letter Card -->
+    <main class="letter-card" role="main" aria-label="Apology letter">
+
+      <p class="letter-date" aria-label="Date">Written with a heavy, loving heart</p>
+
+      <p class="letter-salutation">My dearest Afrida,</p>
+
+      <!-- Section 1: The Regret -->
+      <div class="letter-section">
+        <p class="section-label">— The Regret —</p>
+        <p>
+          Afrida, I hurt you — and knowing that <em>I</em> am the reason your eyes carry tears
+          is the heaviest thing I have ever had to carry. There is no version of that truth
+          I can dress up or soften. I caused you pain, and I am truly, deeply sorry.
+        </p>
+        <p>
+          I keep seeing your face, and it breaks something in me. You deserved so much better
+          in that moment, and I failed you. I will not pretend otherwise, and I will not
+          make excuses. What I did was wrong, and you had every right to feel exactly
+          the way you did.
+        </p>
+      </div>
+
+      <!-- Section 2: The Request -->
+      <div class="letter-section">
+        <p class="section-label">— The Request —</p>
+        <p>
+          I am standing before you — not with pride, not with defenses — but with a
+          genuinely open and remorseful heart. I am asking you, <em>humbly</em>, to forgive me.
+          Not because I deserve it, but because I love you more than I know how to say,
+          and I cannot imagine my life without your warmth in it.
+        </p>
+        <p>
+          I know forgiveness is not something I can demand or rush. I will wait for you,
+          gently, however long it takes. <em>You matter far more to me than my comfort.</em>
+        </p>
+      </div>
+
+      <!-- Section 3: The Vow -->
+      <div class="letter-section">
+        <p class="section-label">— The Vow —</p>
+        <p>
+          I promise you, Afrida — with everything I am, with every quiet morning and every
+          long night ahead of us — that I will never do this again. This is not a
+          hollow promise spoken in desperation. This is a commitment I am making with
+          full awareness of what it costs to break your trust, and full determination
+          never to let that happen again.
+        </p>
+        <p>
+          I will spend every single day protecting your heart. I will choose you, deliberately
+          and tenderly, <em>every single day.</em> You are my home, Afrida. Please let me
+          find my way back to you.
+        </p>
+      </div>
+
+      <!-- Signature -->
+      <div class="letter-signature" aria-label="Signature">
+        <span class="sign-label">With all the love I have,</span>
+        <span class="sign-name">Your Husband ♥</span>
+      </div>
+
+    </main>
+
+    <!-- Promise Button & Reveal -->
+    <div class="promise-wrap" aria-live="polite">
+      <button
+        class="promise-btn"
+        id="promiseBtn"
+        aria-expanded="false"
+        aria-controls="promisePanel"
+        onclick="togglePromise()"
+      >
+        <span class="btn-icon">♥</span>
+        <span>My Promise to Afrida</span>
+      </button>
+
+      <div class="promise-panel" id="promisePanel" role="region" aria-label="My promise">
+        <div class="promise-inner">
+          <span class="promise-heart" aria-hidden="true">♥</span>
+          <h2>"I choose you. Today. Tomorrow. Always."</h2>
+          <p>
+            Afrida, this is my solemn promise — not written in ink alone, but written in
+            every action I take from this day forward. I promise to listen before I speak,
+            to hold your feelings with care, to put your heart above my ego, and to love
+            you in the way you have always deserved to be loved.
+          </p>
+          <p style="margin-top:14px;">
+            You are the most precious person in my world. I will never forget that again.
+          </p>
+          <span class="vow-line">— With my whole heart, forever yours ♥</span>
+
+          <!-- Photo placeholder -->
+          <div class="photo-placeholder" role="img" aria-label="Photo placeholder for a cherished memory together">
+            <span class="ph-icon" aria-hidden="true">🤍</span>
+            <span>A cherished photo of us — our most beautiful chapter</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer" role="contentinfo">
+      Written with sincerity &nbsp;·&nbsp; With love that will not waver
+    </footer>
+
+  </div><!-- end .page-wrapper -->
+
+  <script>
+    /* ══════════════════════════════════════════
+       RAIN CANVAS  — optimised for mobile 60fps
+    ══════════════════════════════════════════ */
+    (function () {
+      const canvas = document.getElementById('rain-canvas');
+      const ctx    = canvas.getContext('2d');
+
+      /* Reduce drop count on low-DPR / small screens */
+      const DPR        = Math.min(window.devicePixelRatio || 1, 2);
+      const isMobile   = window.innerWidth < 768;
+      const DROP_COUNT = isMobile ? 70 : 130;
+
+      let W, H, drops;
+
+      function resize () {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width  = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        canvas.style.width  = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.scale(DPR, DPR);
+        init();
+      }
+
+      function randomBetween (a, b) { return a + Math.random() * (b - a); }
+
+      function init () {
+        drops = [];
+        for (let i = 0; i < DROP_COUNT; i++) {
+          drops.push({
+            x:       randomBetween(0, W),
+            y:       randomBetween(-H, 0),       /* stagger start positions */
+            speed:   randomBetween(1.2, 2.8),
+            length:  randomBetween(14, 42),
+            alpha:   randomBetween(0.03, 0.13),
+            width:   randomBetween(0.6, 1.2),
+          });
+        }
+      }
+
+      let raf;
+      function draw () {
+        /* Clear with a very-slightly-opaque fill to get a trailing smear */
+        ctx.clearRect(0, 0, W, H);
+
+        for (let i = 0, n = drops.length; i < n; i++) {
+          const d = drops[i];
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x, d.y + d.length);
+
+          /* Soft rose-white gradient per drop */
+          const grad = ctx.createLinearGradient(d.x, d.y, d.x, d.y + d.length);
+          grad.addColorStop(0,   `rgba(255,220,228,0)`);
+          grad.addColorStop(0.4, `rgba(255,200,215,${d.alpha})`);
+          grad.addColorStop(1,   `rgba(255,220,228,0)`);
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth   = d.width;
+          ctx.stroke();
+
+          d.y += d.speed;
+          if (d.y > H + d.length) {
+            d.y     = randomBetween(-60, -10);
+            d.x     = randomBetween(0, W);
+            d.speed = randomBetween(1.2, 2.8);
+            d.alpha = randomBetween(0.03, 0.13);
+          }
+        }
+
+        raf = requestAnimationFrame(draw);
+      }
+
+      /* Pause when tab is hidden to save battery */
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) cancelAnimationFrame(raf);
+        else raf = requestAnimationFrame(draw);
+      });
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 150);
+      });
+
+      resize();
+      draw();
+    })();
+
+    /* ══════════════════════════════════════════
+       PROMISE BUTTON TOGGLE
+    ══════════════════════════════════════════ */
+    function togglePromise () {
+      const btn   = document.getElementById('promiseBtn');
+      const panel = document.getElementById('promisePanel');
+      const isOpen = panel.classList.contains('open');
+
+      if (isOpen) {
+        panel.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.innerHTML = '<span class="btn-icon">♥</span><span>My Promise to Afrida</span>';
+      } else {
+        panel.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.innerHTML = '<span class="btn-icon">♥</span><span>Close</span>';
+        /* Smooth scroll so the panel is visible on small screens */
+        setTimeout(() => {
+          panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 120);
+      }
+    }
+  </script>
+</body>
+</html>
